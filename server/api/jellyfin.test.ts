@@ -78,11 +78,17 @@ describe('Jellyfin library requests', () => {
 
     try {
       const api = new JellyfinAPI('http://jellyfin.test', 'test-token');
-      const calls: Array<{ endpoint: string; params?: Record<string, unknown> }> = [];
+      const calls: {
+        endpoint: string;
+        params?: Record<string, unknown>;
+      }[] = [];
       const getMock = mock.method(
-        (api as unknown as { axios: { get: Function } }).axios,
+        getAxios(api),
         'get',
-        async (endpoint: string, config?: { params?: Record<string, unknown> }) => {
+        async (
+          endpoint: string,
+          config?: { params?: Record<string, unknown> }
+        ) => {
           calls.push({ endpoint, params: config?.params });
           return endpoint === '/Users/Me'
             ? { data: { Id: '123e4567e89b12d3a456426614174000' } }
@@ -97,10 +103,22 @@ describe('Jellyfin library requests', () => {
       getMock.mock.restore();
 
       assert.equal(calls[0].endpoint, '/Users/Me');
-      assert.match(calls[1].endpoint, /[?&]userId=123e4567-e89b-12d3-a456-426614174000$/);
-      assert.equal(calls[2].params?.userId, '123e4567-e89b-12d3-a456-426614174000');
-      assert.equal(calls[3].params?.userId, '123e4567-e89b-12d3-a456-426614174000');
-      assert.equal(calls[4].params?.userId, '123e4567-e89b-12d3-a456-426614174000');
+      assert.match(
+        calls[1].endpoint,
+        /[?&]userId=123e4567-e89b-12d3-a456-426614174000$/
+      );
+      assert.equal(
+        calls[2].params?.userId,
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      assert.equal(
+        calls[3].params?.userId,
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      assert.equal(
+        calls[4].params?.userId,
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
     } finally {
       settings.main.mediaServerType = originalMediaServerType;
     }
@@ -115,7 +133,7 @@ describe('Jellyfin library requests', () => {
       const api = new JellyfinAPI('http://jellyfin.test', 'test-token');
       const endpoints: string[] = [];
       const getMock = mock.method(
-        (api as unknown as { axios: { get: Function } }).axios,
+        getAxios(api),
         'get',
         async (endpoint: string) => {
           endpoints.push(endpoint);
@@ -139,11 +157,17 @@ describe('Jellyfin library requests', () => {
     try {
       const api = new JellyfinAPI('http://emby.test', 'test-token');
       api.setUserId('emby-user-123');
-      const calls: Array<{ endpoint: string; params?: Record<string, unknown> }> = [];
+      const calls: {
+        endpoint: string;
+        params?: Record<string, unknown>;
+      }[] = [];
       const getMock = mock.method(
-        (api as unknown as { axios: { get: Function } }).axios,
+        getAxios(api),
         'get',
-        async (endpoint: string, config?: { params?: Record<string, unknown> }) => {
+        async (
+          endpoint: string,
+          config?: { params?: Record<string, unknown> }
+        ) => {
           calls.push({ endpoint, params: config?.params });
           return { data: { Items: [] } };
         }

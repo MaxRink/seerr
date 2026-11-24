@@ -147,8 +147,9 @@ class JellyfinAPI extends ExternalAPI {
 
   private async resolvedUserId(): Promise<string> {
     const isGuid = (value: string) =>
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ||
-      /^[0-9a-f]{32}$/i.test(value);
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        value
+      ) || /^[0-9a-f]{32}$/i.test(value);
     const normalizeGuid = (value: string) => {
       if (value.includes('-')) {
         return value;
