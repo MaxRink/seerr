@@ -5,6 +5,7 @@ import JellyfinAPI from '@server/api/jellyfin';
 import { MediaServerType } from '@server/constants/server';
 import { UserType } from '@server/constants/user';
 import { getRepository } from '@server/datasource';
+import { LinkedAccount } from '@server/entity/LinkedAccount';
 import { User } from '@server/entity/User';
 import { Permission } from '@server/lib/permissions';
 import { getSettings } from '@server/lib/settings';
@@ -146,6 +147,30 @@ describe('POST /user/:id/settings/permissions', () => {
 
     assert.strictEqual(res.status, 403);
     assert.strictEqual(await permissionsOf(otherAdmin.id), Permission.ADMIN);
+  });
+});
+
+describe('DELETE /user/:id/settings/linked-accounts/:acctId', () => {
+  it("stops a manager from unlinking an admin's OIDC account", async () => {
+    const { otherAdmin } = await seedManagerAndAdmin();
+    const account = await getRepository(LinkedAccount).save(
+      new LinkedAccount({
+        user: otherAdmin,
+        provider: 'test',
+        sub: 'admin2-sub',
+        username: 'admin2',
+      })
+    );
+    const { agent } = await loginAs('demo@seerr.dev', 'test1234');
+
+    const res = await agent.delete(
+      `/user/${otherAdmin.id}/settings/linked-accounts/${account.id}`
+    );
+
+    assert.strictEqual(res.status, 403);
+    assert.ok(
+      await getRepository(LinkedAccount).exists({ where: { id: account.id } })
+    );
   });
 });
 
