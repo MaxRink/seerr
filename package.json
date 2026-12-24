@@ -45,7 +45,7 @@
     "@supercharge/request-ip": "1.2.0",
     "@tanem/react-nprogress": "6.0.3",
     "ace-builds": "1.43.6",
-    "axios": "1.21.0",
+    "axios": "1.22.0",
     "axios-rate-limit": "1.9.0",
     "bcrypt": "6.0.0",
     "bowser": "2.14.1",
